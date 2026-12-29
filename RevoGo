@@ -1,0 +1,20 @@
+.github/workflows/build.yml
+name: Build IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o "*.zip"
+      - run: brew install xcodegen
+      - run: cd Rifuri && xcodegen generate
+      - run: cd Rifuri && xcodebuild -project Rifuri.xcodeproj -target Rifuri -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+      - run: |
+          mkdir Payload
+          cp -R Rifuri/build/Release-iphoneos/Rifuri.app Payload/
+          zip -r Rifuri.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rifuri-IPA
+          path: Rifuri.ipa
